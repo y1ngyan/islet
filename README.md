@@ -1,5 +1,7 @@
 # Islet
 
+[![Build](https://github.com/y1ngyan/islet/actions/workflows/build.yml/badge.svg)](https://github.com/y1ngyan/islet/actions/workflows/build.yml)
+
 A floating Dynamic-Island-style system monitor for macOS. No notch required.
 
 ![Islet expanded](docs/expanded.png)
@@ -26,10 +28,21 @@ Plus a 60-second sparkline per card, charge/discharge wattage from the battery g
 - **One file, no toolchain.** `main.swift` is the whole app — AppKit only, no Xcode project, no SwiftPM, no dependencies, no privileged helper. `./build.sh` and you have an .app.
 - **Application-level CPU.** The process list merges helpers into the app that owns them.
 
-## Build
+## Install
+
+**Download** — grab `Islet-1.0.zip` from [Releases](https://github.com/y1ngyan/islet/releases), unzip, move `Islet.app` to `/Applications`, then clear the quarantine flag once:
 
 ```bash
-git clone git@github.com:y1ngyan/islet.git
+xattr -d com.apple.quarantine /Applications/Islet.app
+open /Applications/Islet.app
+```
+
+The build is ad-hoc signed, not notarized, so Gatekeeper blocks it until you do that (or right-click → Open).
+
+**From source**:
+
+```bash
+git clone https://github.com/y1ngyan/islet.git
 cd islet
 ./build.sh
 open Islet.app

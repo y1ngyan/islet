@@ -1,0 +1,24 @@
+name: Build
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show toolchain
+        run: swiftc --version
+
+      - name: Build
+        run: ./build.sh
+
+      - name: Smoke check
+        run: |
+          test -x Islet.app/Contents/MacOS/Islet
+          /usr/libexec/PlistBuddy -c 'Print :LSUIElement' Islet.app/Contents/Info.plist
+          codesign -dv Islet.app 2>&1 | head -5

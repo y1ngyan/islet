@@ -1,0 +1,40 @@
+name: Bug report
+description: Something is broken, or a reading looks wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Include the macOS version and Mac model — both change which sensors are available.
+
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version
+      placeholder: "14.6 / 15.3 / 26.0"
+    validations:
+      required: true
+
+  - type: input
+    id: model
+    attributes:
+      label: Mac model
+      placeholder: "Mac17,5 (A18 Pro), MacBook Pro M3, ..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What did you expect, and what did you see instead?
+    validations:
+      required: true
+
+  - type: textarea
+    id: state
+    attributes:
+      label: state.json
+      description: "If a number looks wrong, paste ~/Library/Logs/Islet.state.json."
+      render: json
+      placeholder: '{ "cpu": 12.3, "tempDie": 62.1, ... }'
