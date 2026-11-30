@@ -1,0 +1,13 @@
+# build artifacts
+/Islet
+/Islet.app/
+/probe
+*.o
+*.dSYM/
+
+# scratch
+.DS_Store
+
+# local raw screenshots (docs/ has the cleaned versions)
+/screenshots/
+/tools/probe
