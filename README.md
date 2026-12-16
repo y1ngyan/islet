@@ -30,7 +30,7 @@ Plus a 60-second sparkline per card, charge/discharge wattage from the battery g
 
 ## Install
 
-**Download** — grab `Islet-1.0.zip` from [Releases](https://github.com/y1ngyan/islet/releases), unzip, move `Islet.app` to `/Applications`, then clear the quarantine flag once:
+**Download** — grab the latest `Islet-*.zip` from [Releases](https://github.com/y1ngyan/islet/releases), unzip, move `Islet.app` to `/Applications`, then clear the quarantine flag once:
 
 ```bash
 xattr -d com.apple.quarantine /Applications/Islet.app

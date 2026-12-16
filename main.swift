@@ -340,7 +340,7 @@ final class Monitor {
 //  View
 // ============================================================
 
-let COL_BG      = NSColor(calibratedWhite: 0.035, alpha: 0.92)
+let COL_BG      = NSColor(calibratedWhite: 0.035, alpha: 0.97)
 let COL_WHITE   = NSColor(calibratedWhite: 0.97, alpha: 1)
 let COL_DIM     = NSColor(calibratedWhite: 0.62, alpha: 1)
 let COL_FAINT   = NSColor(calibratedWhite: 0.48, alpha: 1)
@@ -394,7 +394,7 @@ final class IsletView: NSView {
     override func draw(_ dirtyRect: NSRect) {
         guard let ctx = NSGraphicsContext.current?.cgContext else { return }
         let p = progress
-        let radius: CGFloat = 16 + 14 * p
+        let radius: CGFloat = 12 + 10 * p
         let rect = bounds.insetBy(dx: 0.5, dy: 0.5)
         let bg = NSBezierPath(roundedRect: rect, xRadius: radius, yRadius: radius)
         COL_BG.setFill()
@@ -431,24 +431,25 @@ final class IsletView: NSView {
         guard alpha > 0.01 else { return }
         let ctx = NSGraphicsContext.current!.cgContext
         ctx.setAlpha(alpha)
-        let y = max(2, (bounds.height - 16) / 2)
+        let y = max(2, (bounds.height - 14) / 2)
 
         let t = snap.tempDie
         let tempStr = t < 0 ? "—" : String(format: "%.1f°", t)
         let cpuStr = String(format: "%.0f%%", snap.cpu)
-        let tf = mono(13, .semibold)
-        let dotW: CGFloat = 6
-        let gap: CGFloat = 9
-        let sepGap: CGFloat = 9
+        let tf = mono(11.5, .semibold)
+        let dotW: CGFloat = 5
+        let gap: CGFloat = 7
+        let sepGap: CGFloat = 7
         let tempW = textW(tempStr, tf)
         let cpuW = textW(cpuStr, tf)
         let sepW = textW("·", tf)
-        let barsW: CGFloat = 3 * 3 + 2 * 3
+        let barW: CGFloat = 2.5, barGap: CGFloat = 2.5
+        let barsW = barW * 3 + barGap * 2
         let total = dotW + gap + tempW + sepGap + sepW + sepGap + cpuW + gap + barsW
         var x = (bounds.width - total) / 2
 
         let dotColor = t < 0 ? COL_FAINT : (t >= 88 ? COL_RED : (t >= 75 ? COL_AMBER : COL_GREEN))
-        let dot = NSBezierPath(ovalIn: NSRect(x: x, y: y + 5.5, width: dotW, height: dotW))
+        let dot = NSBezierPath(ovalIn: NSRect(x: x, y: y + 4.5, width: dotW, height: dotW))
         dotColor.setFill()
         dot.fill()
         x += dotW + gap
@@ -464,8 +465,8 @@ final class IsletView: NSView {
 
         let lit = max(1, min(3, Int(ceil(snap.cpu / 34.0))))
         for i in 0..<3 {
-            let h: CGFloat = CGFloat(4 + i * 4)
-            let r = NSRect(x: x + CGFloat(i) * 6, y: y + 14 - h, width: 3, height: h)
+            let h: CGFloat = CGFloat(3 + i * 3)
+            let r = NSRect(x: x + CGFloat(i) * (barW + barGap), y: y + 12 - h, width: barW, height: h)
             (i < lit ? COL_GREEN : COL_FAINT.withAlphaComponent(0.30)).setFill()
             NSBezierPath(roundedRect: r, xRadius: 1, yRadius: 1).fill()
         }
@@ -473,17 +474,18 @@ final class IsletView: NSView {
 
     private func drawExpanded() {
         let W = bounds.width
-        let pad: CGFloat = 16
-        let cardW = (W - pad * 2 - 10) / 2
+        let pad: CGFloat = 12
+        let gap: CGFloat = 8
+        let cardW = (W - pad * 2 - gap) / 2
 
         // header
-        text("ISLET", NSPoint(x: pad, y: 13), uiFont(9.5, .semibold), COL_FAINT, kern: 1.6)
+        text("ISLET", NSPoint(x: pad, y: 8), uiFont(8.5, .semibold), COL_FAINT, kern: 1.2)
         let sub = "实时 · 每 1s"
-        text(sub, NSPoint(x: pad + 44, y: 13), uiFont(9.5, .regular), COL_FAINT.withAlphaComponent(0.75))
+        text(sub, NSPoint(x: pad + 39, y: 8), uiFont(8, .regular), COL_FAINT.withAlphaComponent(0.75))
         // pin
         let pinStr = pinned ? "已钉住" : "点按钉住"
-        let pf = uiFont(9.5, .medium)
-        text(pinStr, NSPoint(x: W - pad - textW(pinStr, pf), y: 13), pf, pinned ? COL_BLUE : COL_FAINT)
+        let pf = uiFont(8.5, .medium)
+        text(pinStr, NSPoint(x: W - pad - textW(pinStr, pf), y: 8), pf, pinned ? COL_BLUE : COL_FAINT)
 
         // cards
         let tempSeries = history.count > 2 ? history[2] : []
@@ -496,14 +498,14 @@ final class IsletView: NSView {
         ]
         for (i, c) in cards.enumerated() {
             let col = i % 2, row = i / 2
-            let x = pad + CGFloat(col) * (cardW + 10)
-            let y = 32 + CGFloat(row) * 96
-            drawCard(rect: NSRect(x: x, y: y, width: cardW, height: 86), title: c.0, value: c.1,
+            let x = pad + CGFloat(col) * (cardW + gap)
+            let y: CGFloat = 20 + CGFloat(row) * 68
+            drawCard(rect: NSRect(x: x, y: y, width: cardW, height: 64), title: c.0, value: c.1,
                      unit: c.2, valueColor: c.3, tint: c.4, series: c.5, lo: c.6, hi: c.7)
         }
 
         // divider
-        let dy: CGFloat = 226
+        let dy: CGFloat = 160
         NSColor(calibratedWhite: 1, alpha: 0.08).setStroke()
         let line = NSBezierPath()
         line.move(to: NSPoint(x: pad, y: dy))
@@ -521,45 +523,45 @@ final class IsletView: NSView {
         let memStr = String(format: "内存 %.1f / %.1f GB", Double(snap.memUsed) / 1073741824.0,
                             Double(snap.memTotal) / 1073741824.0)
         let statLine = "\(pwr)   ·   \(String(format: "%.0f%%", snap.battPct)) 电量   ·   \(memStr)"
-        text(statLine, NSPoint(x: pad, y: dy + 9), uiFont(10.5, .regular), COL_DIM)
+        text(statLine, NSPoint(x: pad, y: dy + 6), uiFont(9, .regular), COL_DIM)
 
         // top processes
-        text("吃 CPU 的应用", NSPoint(x: pad, y: dy + 30), uiFont(9, .semibold), COL_FAINT, kern: 0.8)
+        text("吃 CPU 的应用", NSPoint(x: pad, y: dy + 22), uiFont(8, .semibold), COL_FAINT, kern: 0.6)
         let tops = Array(snap.top.prefix(3))
-        let nf = mono(11, .regular)
-        let nmf = uiFont(11, .regular)
+        let nf = mono(10, .regular)
+        let nmf = uiFont(10, .regular)
         for (i, tp) in tops.enumerated() {
-            let yy = dy + 47 + CGFloat(i) * 17
+            let yy = dy + 36 + CGFloat(i) * 14
             let pctStr = String(format: "%.1f%%", tp.pct)
             text(tp.name, NSPoint(x: pad, y: yy), nmf, COL_WHITE.withAlphaComponent(0.82))
             text(pctStr, NSPoint(x: W - pad - textW(pctStr, nf), y: yy), nf, COL_DIM)
         }
         if tops.isEmpty {
-            text("采样中…", NSPoint(x: pad, y: dy + 47), uiFont(11, .regular), COL_FAINT)
+            text("采样中…", NSPoint(x: pad, y: dy + 36), uiFont(10, .regular), COL_FAINT)
         }
     }
 
     private func drawCard(rect: NSRect, title: String, value: String, unit: String,
                           valueColor: NSColor, tint: NSColor, series: [Double], lo: Double, hi: Double) {
-        let bg = NSBezierPath(roundedRect: rect, xRadius: 12, yRadius: 12)
+        let bg = NSBezierPath(roundedRect: rect, xRadius: 9, yRadius: 9)
         NSColor(calibratedWhite: 1, alpha: 0.055).setFill()
         bg.fill()
 
         // title with dot
-        let dot = NSBezierPath(ovalIn: NSRect(x: rect.minX + 11, y: rect.minY + 12.5, width: 5, height: 5))
+        let dot = NSBezierPath(ovalIn: NSRect(x: rect.minX + 8, y: rect.minY + 8, width: 4, height: 4))
         tint.setFill()
         dot.fill()
-        text(title, NSPoint(x: rect.minX + 21, y: rect.minY + 8), uiFont(8.5, .semibold),
-             COL_FAINT, kern: 1.0)
+        text(title, NSPoint(x: rect.minX + 15, y: rect.minY + 4.5), uiFont(7.9, .semibold),
+             COL_FAINT, kern: 0.8)
 
         // value + unit
-        let vf = mono(23, .semibold)
-        text(value, NSPoint(x: rect.minX + 11, y: rect.minY + 22), vf, valueColor)
+        let vf = mono(17.5, .semibold)
+        text(value, NSPoint(x: rect.minX + 8, y: rect.minY + 15), vf, valueColor)
         let vw = textW(value, vf)
-        text(unit, NSPoint(x: rect.minX + 13 + vw, y: rect.minY + 33), uiFont(9.5, .medium), COL_DIM)
+        text(unit, NSPoint(x: rect.minX + 10 + vw, y: rect.minY + 24), uiFont(7.5, .medium), COL_DIM)
 
         // sparkline
-        let sr = NSRect(x: rect.minX + 11, y: rect.minY + 55, width: rect.width - 22, height: 25)
+        let sr = NSRect(x: rect.minX + 8, y: rect.minY + 42, width: rect.width - 16, height: 16)
         drawSpark(series, sr, lo, hi, tint)
     }
 
@@ -602,7 +604,7 @@ final class IsletView: NSView {
 
         // live dot at the newest sample
         let last = pt(values.count - 1, values[values.count - 1])
-        let dot = NSBezierPath(ovalIn: NSRect(x: last.x - 2.0, y: last.y - 2.0, width: 4, height: 4))
+        let dot = NSBezierPath(ovalIn: NSRect(x: last.x - 1.5, y: last.y - 1.5, width: 3, height: 3))
         color.setFill()
         dot.fill()
     }
@@ -632,8 +634,8 @@ final class IsletPanel: NSPanel {
     private var didDrag = false
     private var restoreAfterDrag = false
 
-    static let collapsedSize = NSSize(width: 218, height: 32)
-    static let expandedSize = NSSize(width: 430, height: 330)
+    static let collapsedSize = NSSize(width: 136, height: 24)
+    static let expandedSize = NSSize(width: 260, height: 248)
     static let topMargin: CGFloat = 6
 
     init() {
@@ -702,7 +704,9 @@ final class IsletPanel: NSPanel {
         if d.object(forKey: "anchorX") != nil {
             anchor = NSPoint(x: d.double(forKey: "anchorX"), y: d.double(forKey: "anchorY"))
         } else if let s = NSScreen.main {
-            anchor = NSPoint(x: s.frame.midX, y: s.frame.maxY - IsletPanel.topMargin)
+            // default sit centered in the gap between the app menus and the status items
+            // (right status items start ~640pt; a 136pt pill sits at 502..638) 
+            anchor = NSPoint(x: s.frame.midX - 134, y: s.frame.maxY - IsletPanel.topMargin)
         }
         anchor = clampAnchor(anchor)
     }
